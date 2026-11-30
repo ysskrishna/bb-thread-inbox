@@ -40,12 +40,12 @@ bb settings ui set sidebar.threadListProvider bb-thread-inbox/inbox
 ```
 
 <details>
-<summary><b>Install v0.1.1</b></summary>
+<summary><b>Install v0.2.0</b></summary>
 
 Install the stable release from [Releases](https://github.com/ysskrishna/bb-thread-inbox/releases).
 
 ```sh
-bb plugin install git:github.com/ysskrishna/bb-thread-inbox@v0.1.1
+bb plugin install git:github.com/ysskrishna/bb-thread-inbox@v0.2.0
 bb settings ui set sidebar.threadListProvider bb-thread-inbox/inbox
 ```
 
