@@ -152,4 +152,35 @@ describe("other plugins' thread actions", () => {
     await act(() => new Promise((resolve) => setTimeout(resolve, 20)));
     expect(document.activeElement).toBe(editor);
   });
+
+  it("ignores a rename request for another thread", async () => {
+    const run = vi.fn();
+    renderSlot(inbox, listProps, {
+      sidebarThreads: {
+        status: "ready",
+        threads: [thread({ id: "thr_menu", title: "Right click me" })],
+        projects: [{ id: "proj_1", name: "bb", isPersonal: false, href: "", settingsHref: "" }],
+      },
+      providers: { status: "ready", providers: defaultProviders },
+      rpc: { listLifecycle: () => ({ rows: [] }) },
+      threadActions: (_target, { requestRename }) =>
+        [pluginAction("titles/rename-other", "2_organize", { label: "Rename another" })].map((entry) => ({
+          ...entry,
+          action: {
+            ...entry.action,
+            run: async () => {
+              requestRename("thr_other");
+              run();
+            },
+          },
+        })),
+    });
+    fireEvent.contextMenu(await screen.findByText("Right click me"));
+    const menu = await screen.findByRole("menu", { name: "Thread actions" });
+    fireEvent.click(within(menu).getByRole("menuitem", { name: "Rename another" }));
+    await waitFor(() => expect(run).toHaveBeenCalled());
+    await waitFor(() => expect(screen.queryByRole("menu", { name: "Thread actions" })).toBeNull());
+    await act(() => new Promise((resolve) => setTimeout(resolve, 20)));
+    expect(screen.queryByRole("textbox", { name: "Rename Right click me" })).toBeNull();
+  });
 });

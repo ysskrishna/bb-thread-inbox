@@ -64,7 +64,9 @@ function RowMenuContents({
   const renameAfterClose = useRef<(() => void) | null>(null);
   const actions = useThreadActions(thread, {
     // A plugin action that renames from the open menu waits for it to release focus.
-    requestRename: () => {
+    // Only this row's editor can open here; a request for another thread is ignored.
+    requestRename: (threadId) => {
+      if (threadId !== thread.id) return;
       if (shown.current) renameAfterClose.current = () => onRename?.();
       else onRename?.();
     },
