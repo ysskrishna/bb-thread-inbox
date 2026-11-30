@@ -80,7 +80,7 @@ it("wakes auto-settled work on new attention without a PR lookup", async () => {
   expect(batches).toEqual([["env_quiet"]]);
 });
 
-async function settleSetup(lastReadAt: number | null) {
+async function settleSetup(lastReadAt: number | null, { markReadFails = false } = {}) {
   const thread = projectThread({ id: "done", lastReadAt, latestAttentionAt: 50 });
   const { bb, harness } = createFakePluginHost({
     pluginId: "bb-thread-inbox",
@@ -89,18 +89,45 @@ async function settleSetup(lastReadAt: number | null) {
       threads: {
         list: async () => [thread],
         get: async () => makeThreadResponse(thread),
-        markRead: async () => makeThreadResponse(Object.assign(thread, { lastReadAt: 60 })),
+        markRead: async () => {
+          if (markReadFails) throw new Error("read state unavailable");
+          return makeThreadResponse(Object.assign(thread, { lastReadAt: 60 }));
+        },
         markUnread: async () => makeThreadResponse(Object.assign(thread, { lastReadAt: null })),
       },
     },
   });
   await plugin(bb);
   disposers.push(() => harness.lifecycle.dispose());
-  return harness;
+  return { harness, thread };
 }
 
+it("still settles when marking read fails, and Undo leaves the read state alone", async () => {
+  const { harness } = await settleSetup(null, { markReadFails: true });
+  const { undoToken } = (await harness.behavior.callRpc("settle", { threadId: "done" })) as { undoToken: string };
+  const { rows } = (await harness.behavior.callRpc("listLifecycle", {})) as LifecycleListResult;
+  expect(rows.find((row) => row.threadId === "done")?.settledAt).toEqual(expect.any(Number));
+  expect(harness.inspection.logEntries).toContainEqual(
+    expect.objectContaining({
+      level: "warn",
+      message: "Settled done but could not mark it read: read state unavailable",
+    }),
+  );
+  await harness.behavior.callRpc("unsettle", { threadId: "done", undoToken });
+  expect(harness.inspection.sdk.callsTo("threads.markUnread")).toHaveLength(0);
+});
+
+it("Undo keeps a read made after Settle", async () => {
+  const { harness, thread } = await settleSetup(null);
+  const { undoToken } = (await harness.behavior.callRpc("settle", { threadId: "done" })) as { undoToken: string };
+  // The user opens the settled thread before pressing Undo.
+  thread.lastReadAt = 70;
+  await harness.behavior.callRpc("unsettle", { threadId: "done", undoToken });
+  expect(harness.inspection.sdk.callsTo("threads.markUnread")).toHaveLength(0);
+});
+
 it("settling a finished thread nobody opened clears its unread notification, and Undo restores it", async () => {
-  const harness = await settleSetup(null);
+  const { harness } = await settleSetup(null);
   const { undoToken } = (await harness.behavior.callRpc("settle", { threadId: "done" })) as { undoToken: string };
   expect(harness.inspection.sdk.callsTo("threads.markRead")).toEqual([[{ threadId: "done" }]]);
   await harness.behavior.callRpc("unsettle", { threadId: "done", undoToken });
@@ -108,7 +135,7 @@ it("settling a finished thread nobody opened clears its unread notification, and
 });
 
 it("settling an already read thread leaves its read state alone, through Undo too", async () => {
-  const harness = await settleSetup(50);
+  const { harness } = await settleSetup(50);
   const { undoToken } = (await harness.behavior.callRpc("settle", { threadId: "done" })) as { undoToken: string };
   await harness.behavior.callRpc("unsettle", { threadId: "done", undoToken });
   expect(harness.inspection.sdk.callsTo("threads.markRead")).toHaveLength(0);
