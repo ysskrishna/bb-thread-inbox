@@ -42,10 +42,10 @@ bb settings ui set sidebar.threadListProvider bb-thread-inbox/inbox
 <details>
 <summary><b>Install v0.2.0</b></summary>
 
-Install the stable release from [Releases](https://github.com/ysskrishna/bb-thread-inbox/releases).
+Install the stable release from [Releases](https://github.com/ysskrishna/bb-thread-inbox/releases). Installing with a version range lets `bb plugin update` take new releases and keeps your settings. An exact tag such as `@vX.Y.Z` is pinned and can only be changed by removing the plugin, which deletes its settings.
 
 ```sh
-bb plugin install git:github.com/ysskrishna/bb-thread-inbox@v0.2.0
+bb plugin install 'git:github.com/ysskrishna/bb-thread-inbox@semver:^0.2.0'
 bb settings ui set sidebar.threadListProvider bb-thread-inbox/inbox
 ```
 
