@@ -146,6 +146,8 @@ test("right-click menu matches the sidebar action list", async ({ page, context 
     "Pin",
     "Snooze",
     "Settle",
+    // bb's own notification levels, which its sidebar menu also lists.
+    "Notifications",
     "Rename",
     "Mark read",
     "Copy",
