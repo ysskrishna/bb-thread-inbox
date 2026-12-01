@@ -45,6 +45,8 @@ document.addEventListener("click", (event) => {
   linkCalls.push({ href: link.getAttribute("href") ?? "", split: event.metaKey || event.ctrlKey });
 });
 
+type ActionTarget = { id: string; projectId: string; pinnedAt: number | null; isUnread: boolean };
+
 /** Supply core registrations explicitly: the official fake does not emulate them. */
 export function renderSlot<Props extends object>(
   slot: { component: ComponentType<Props> },
@@ -66,7 +68,7 @@ export function renderSlot<Props extends object>(
       pin: response,
       unpin: response,
       archive: async ({ threadId }: { threadId: string }) => ({ ok: true as const, archivedThreadIds: [threadId] }),
-      unarchive: async () => ({ ok: true as const }),
+      unarchive: async () => ({ ok: true as const, progress: "complete" as const }),
       markRead: response,
       markUnread: response,
       experimental_listCascade: async ({ threadIds }: { threadIds: readonly string[] }) => ({
@@ -75,7 +77,10 @@ export function renderSlot<Props extends object>(
       ...options.sdk?.threads,
     },
   };
-  const threadActions: NonNullable<RenderSlotOptions["threadActions"]> = (thread, { requestRename }) => {
+  const threadActions: NonNullable<RenderSlotOptions["threadActions"]> = (target, { requestRename }) => {
+    // SDK 0.6.214 types the target as `{ id }` because bb resolves the rest
+    // itself. The fake does not, so read the fields the plugin passes along.
+    const thread = target as ActionTarget;
     const client = useSdk();
     const navigate = useBbNavigate();
     const entry = (id: string, label: string, run: () => void | Promise<unknown>): PluginThreadActionEntry => ({
