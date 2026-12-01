@@ -20,6 +20,9 @@ export const idleSidebarThreadFields = {
   isHidden: false,
 } satisfies Partial<PluginSidebarThread>;
 
+// Separate from the fields above: SDK 0.6.214 requires it, older SDK types reject it.
+const statusChange = { experimental_statusChangedAt: 100 };
+
 /**
  * The `runtimeStatus` behind the status a test gives a thread. bb derives
  * the indicator from `runtimeStatus`, and the sidebar's display rule reads
@@ -65,6 +68,7 @@ export function sidebarThread(overrides: Partial<PluginSidebarThread> = {}): Plu
     updatedAt: 100,
     lastReadAt: 100,
     latestAttentionAt: 100,
+    ...statusChange,
     ...overrides,
   };
 }

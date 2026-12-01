@@ -68,7 +68,10 @@ export function registerThreadHeaderAction(
 
 export function useThreadActions(thread: PluginSidebarThread, options?: PluginThreadActionsOptions) {
   const environment = thread.environment?.id ? { id: thread.environment.id, path: thread.environment.path } : null;
-  return experimental_useThreadActions({ ...thread, environment }, options);
+  // SDK 0.6.214 types this as `{ id }` and resolves the rest itself; earlier
+  // hosts still read the full target, so keep passing the row.
+  const target = { ...thread, environment };
+  return experimental_useThreadActions(target, options);
 }
 
 /** How many other threads bb deletes with this one, archived ones and lifecycle dependents included. */

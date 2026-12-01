@@ -187,6 +187,8 @@ export const listProps = {
   onNavigate: () => {},
   searchQuery: "",
   Original: () => null,
+  // SDK 0.6.214 hands the list the sidebar element that scrolls it.
+  experimental_scrollElement: document.body,
 };
 
 /** Top-level row links. Child rows are links too, but bb's shortcuts skip them. */

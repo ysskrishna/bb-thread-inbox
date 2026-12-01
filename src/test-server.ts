@@ -91,6 +91,10 @@ export type ProjectThread = Extract<
   { threads: unknown }
 >["threads"][number];
 
+// Not inline: SDK 0.6.214 requires these fields, which older SDK types reject.
+const idleRuntime = { displayStatus: "idle" as const, failure: null };
+const newerFields = { environmentHostLifecycle: null, environmentStatus: null, statusChangedAt: 1 };
+
 /** A thread as bb's project list reports it, idle unless overridden. */
 export function projectThread(overrides: Partial<ProjectThread> & { id: string }): ProjectThread {
   return {
@@ -123,7 +127,7 @@ export function projectThread(overrides: Partial<ProjectThread> & { id: string }
     projectId: "proj_1",
     providerId: "codex",
     queuedWork: "none",
-    runtime: { displayStatus: "idle" },
+    runtime: idleRuntime,
     sectionId: null,
     sourceThreadId: null,
     status: "idle",
@@ -132,6 +136,7 @@ export function projectThread(overrides: Partial<ProjectThread> & { id: string }
     parentNotifications: "auto",
     updatedAt: 1,
     visibility: "visible",
+    ...newerFields,
     ...overrides,
   };
 }
