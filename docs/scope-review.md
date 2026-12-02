@@ -43,4 +43,4 @@ including hidden search navigation, both settings themes, narrow sidebars,
 filing/Undo, persistence, and a full playback review of the encoded GIF.
 
 Publication follows [tag-based releases](../AGENTS.md#tag-based-releases).
-The separate [BB Community submission plan](marketplace.md) is unchanged.
+The [marketplace listing flow](marketplace.md) is self-published from releases.
