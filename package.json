@@ -26,6 +26,9 @@
     "app": "./app.tsx",
     "server": "./src/server.ts"
   },
+  "bbMarketplace": {
+    "category": "thread-management"
+  },
   "keywords": ["bb-plugin", "sidebar", "threads", "inbox", "productivity"],
   "files": [
     "dist",
