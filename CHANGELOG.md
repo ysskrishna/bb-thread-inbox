@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.1] - 2026-12-02
+
+### Changed
+
+- The type check now builds against BB plugin SDK 0.6.214, with the same behavior for users.
+- The README documents installing from GitHub with a version range, so `bb plugin update` takes new releases and keeps your settings.
+
 ## [0.2.0]
 
 ### Fixed
