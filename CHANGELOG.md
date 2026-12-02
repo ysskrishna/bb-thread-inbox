@@ -1,5 +1,12 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+
+- The marketplace listing guide now describes self-publishing from releases; the registry pull request and range-bump steps were removed.
+- `package.json` sets the listing category and screenshots from the release instead of the legacy registry entry.
+
 ## [0.2.1] - 2026-12-02
 
 ### Changed

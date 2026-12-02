@@ -95,6 +95,6 @@ Legacy Parked rows retain Resume. Normal controls do not create Parked rows.
   `ysskrishna/changelog-release-action` to publish matching changelog notes.
   Missing/empty notes fail. Re-running skips an existing release. No tag is
   created by CI and no release is created by a normal branch push or PR.
-- Release automation does not publish npm packages or submit marketplace entries.
-  Follow `docs/marketplace.md` for BB Community listing. Security reports follow
+- Release automation does not publish npm packages. The marketplace lists releases itself.
+  See `docs/marketplace.md` for the listing flow. Security reports follow
   `SECURITY.md`. Never retag an existing release to repair it.
