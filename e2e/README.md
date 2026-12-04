@@ -80,13 +80,20 @@ are recorded with `lsof`; outbound connections do not fail the credential guard.
 The scratch homes contain no developer credentials or copied provider state.
 
 The suite seeds four fixed-title threads using CLI `thread spawn --prompt ''`
-with Codex and the scratch checkout, immediately followed by `thread stop`.
-Each must reach `idle`, have an environment, have no queued messages, and have
-no item/output/tool events or provider errors. Provider warnings and
-notifications BB does not map (`provider/unhandled`, such as account
-announcements from newer Codex CLIs) are allowed, unless they report agent
-activity. An empty initial turn can start before stop arrives;
-this is a create-and-cancel fixture, not a guarantee that no turn ever starts.
+with Codex and the scratch checkout. The seed waits for the empty initial turn
+to start, then stops it through the HTTP API in the same process
+(`stopFirstTurn` in `scripts/e2e/seed-events.mjs`). Stopping any earlier is not
+safe: a stop that lands while the host is still provisioning the thread cancels
+provisioning, but the pending turn can start afterwards. The fixture then passes
+the seed checks while idle, starts a real provider turn a moment later, and
+stays working. On a cold Linux runner this hit the first seed often enough to
+fail most of the suite. Each seed must reach `idle`, have an environment, have no
+queued messages, and have no item/output/tool events or provider errors.
+Provider warnings and notifications BB does not map (`provider/unhandled`, such
+as account announcements from newer Codex CLIs) are allowed, unless they report
+agent activity. This is a create-and-cancel fixture: the empty turn starts and
+is normally interrupted a few milliseconds later, before the provider responds;
+a provider error that slips through still fails the seed.
 It supplies idle rows without completed agent output. The quick smoke keeps
 the original seven-day scheduled fixture.
 
@@ -135,10 +142,14 @@ unit/integration tests; the sidebar no longer offers project appearance editors.
 
 Three populated captures cover light, dark, and a 280 px wide plugin sidebar.
 Additional captures show compact rows and empty Active after all threads have been settled.
-The wide captures are 320 px. The host's persisted width includes a 60 px
-chrome offset on the pinned bb 0.49, so the browser fixture adds that amount and
-asserts the actual plugin width. Update the offset in `open()` when a host
-release changes it. The populated images contain Pinned, Active, Snoozed, and Settled.
+The wide captures are 320 px. The host's persisted width also covers its own
+chrome: the nav rail, a border and, where scrollbars are not overlays, the
+sidebar's stable scrollbar gutter. That offset differs by host release and by
+platform (Linux reserves the gutter, macOS does not), so `open()` measures the
+host's sidebar content box on each page, corrects the tab's persisted width
+when it is off, and keeps the measured offset for later pages. The tests then
+assert the actual plugin width, which a plugin margin or gutter would change.
+The populated images contain Pinned, Active, Snoozed, and Settled.
 Titles, project name, branch, order, locale, and timezone are fixed. A capture
 stylesheet hides relative update/wake labels while retaining layout, reduced
 motion disables animation, and the mouse moves off the sidebar.

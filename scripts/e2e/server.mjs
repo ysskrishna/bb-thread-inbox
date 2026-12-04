@@ -6,7 +6,7 @@ import { join, resolve } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { createIsolationGuard } from "./isolation.mjs";
 import { createScratchKeychain } from "./keychain.mjs";
-import { unexpectedSeedEvents } from "./seed-events.mjs";
+import { stopFirstTurn, unexpectedSeedEvents } from "./seed-events.mjs";
 
 export async function startScratchServer({ projectName = "Sidebar smoke" } = {}) {
   const args = process.argv.slice(2);
@@ -315,7 +315,7 @@ trace_exporter = "none"
       const id = data.id ?? data.thread?.id;
       if (!id) throw new Error("Scratch thread returned no id");
       if (idle) {
-        await cli(["thread", "stop", id, "--json"]);
+        await stopFirstTurn(url, id);
         await cli(["thread", "wait", id, "--status", "idle", "--timeout", "30s", "--json"]);
         const { thread } = JSON.parse((await cli(["thread", "get", id, "--json"])).stdout);
         if (!thread.environmentId || thread.queuedMessageCount) throw new Error("Idle fixture is not initialized");

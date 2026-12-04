@@ -2,7 +2,7 @@ import { execFile } from "node:child_process";
 import { join } from "node:path";
 import { promisify } from "node:util";
 import { expect } from "@playwright/test";
-import { unexpectedSeedEvents } from "../scripts/e2e/seed-events.mjs";
+import { stopFirstTurn, unexpectedSeedEvents } from "../scripts/e2e/seed-events.mjs";
 import { test, fixture, cli } from "./helpers.mjs";
 
 export async function seed(title, { projectId = fixture.projectId, root } = {}) {
@@ -25,7 +25,8 @@ export async function seed(title, { projectId = fixture.projectId, root } = {}) 
   const id = result.id ?? result.thread?.id;
   expect(id).toBeTruthy();
   try {
-    await cli(["thread", "stop", id]);
+    // Shorter than the 30 s test timeout so a stuck seed reports its own error.
+    await stopFirstTurn(fixture.url, id, { waitMs: 15_000 });
     await cli(["thread", "wait", id, "--status", "idle", "--timeout", "30s"]);
     const { thread } = await cli(["thread", "get", id]);
     expect(thread.environmentId).toBeTruthy();
