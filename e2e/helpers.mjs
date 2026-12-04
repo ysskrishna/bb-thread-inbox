@@ -85,9 +85,24 @@ export async function reset(request) {
   await rpc(request, "reorderInbox", { inboxThreadIds: fixture.threads.map(({ id }) => id) });
 }
 
+// Host chrome between bb.sidebar.width and the plugin body: the nav rail, a
+// border and, where scrollbars are not overlays (Linux), the sidebar's stable
+// scrollbar gutter. It differs by host version and platform, so open() measures
+// it against the real host and sizes the sidebar to give the plugin body the
+// requested width. The first measurement is reused for later pages.
+let sidebarChrome = 60;
+
+async function ready(page, empty) {
+  if (empty) {
+    await expect(page.getByText("All clear. Time to touch some grass.")).toBeVisible();
+  } else {
+    await expect(shelf(page, "Active")).toBeVisible();
+  }
+}
+
 export async function open(page, { theme = "light", width = 320, empty = false, core = false } = {}) {
   await page.addInitScript(
-    ({ theme, width, core }) => {
+    ({ theme, width, core, chrome }) => {
       localStorage.setItem("bb.theme", theme);
       // Historical drag/grouping flows explicitly exercise saved manual order.
       // Core acceptance leaves preferences absent to exercise shipped defaults.
@@ -97,15 +112,18 @@ export async function open(page, { theme = "light", width = 320, empty = false, 
         localStorage.getItem("bb-thread-inbox:shelf-expansion:v1") ??
           localStorage.setItem("bb-thread-inbox:shelf-expansion:v1", JSON.stringify({ working: true }));
       }
-      // The pinned bb 0.49 host reserves 60 px outside the plugin body.
-      localStorage.setItem("bb.sidebar.width", String(width + 60));
+      localStorage.setItem("bb.sidebar.width", String(width + chrome));
     },
-    { theme, width, core },
+    { theme, width, core, chrome: sidebarChrome },
   );
   await page.goto(fixture.url);
-  if (empty) {
-    await expect(page.getByText("All clear. Time to touch some grass.")).toBeVisible();
-  } else {
-    await expect(shelf(page, "Active")).toBeVisible();
-  }
+  await ready(page, empty);
+  const body = (await page.locator("[data-bb-thread-inbox-root]").boundingBox()).width;
+  if (Math.round(body) === width) return;
+  // The host keeps the width per tab in sessionStorage, which wins over
+  // localStorage on reload, so correct the tab's value.
+  sidebarChrome += width - body;
+  await page.evaluate((value) => sessionStorage.setItem("bb.sidebar.width", value), String(width + sidebarChrome));
+  await page.reload();
+  await ready(page, empty);
 }
