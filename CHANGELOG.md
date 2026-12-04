@@ -6,6 +6,7 @@
 
 - The marketplace listing guide now describes self-publishing from releases; the registry pull request and range-bump steps were removed.
 - `package.json` sets the listing category and screenshots from the release instead of the legacy registry entry.
+- Development and tests use stable bb 0.51.0 and its plugin SDK 0.6.216 instead of a nightly bb, with the same behavior for users.
 
 ## [0.2.1] - 2026-12-02
 
