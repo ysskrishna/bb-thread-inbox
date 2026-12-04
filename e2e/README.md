@@ -91,8 +91,9 @@ fail most of the suite. Each seed must reach `idle`, have an environment, have n
 queued messages, and have no item/output/tool events or provider errors.
 Provider warnings and notifications BB does not map (`provider/unhandled`, such
 as account announcements from newer Codex CLIs) are allowed, unless they report
-agent activity. This is a create-and-cancel fixture: the empty turn always
-starts and is interrupted a few milliseconds later.
+agent activity. This is a create-and-cancel fixture: the empty turn starts and
+is normally interrupted a few milliseconds later, before the provider responds;
+a provider error that slips through still fails the seed.
 It supplies idle rows without completed agent output. The quick smoke keeps
 the original seven-day scheduled fixture.
 
@@ -145,8 +146,9 @@ The wide captures are 320 px. The host's persisted width also covers its own
 chrome: the nav rail, a border and, where scrollbars are not overlays, the
 sidebar's stable scrollbar gutter. That offset differs by host release and by
 platform (Linux reserves the gutter, macOS does not), so `open()` measures the
-plugin body on the first page, corrects the persisted width once, and reuses the
-measured offset for later pages. The tests then assert the actual plugin width.
+host's sidebar content box on each page, corrects the tab's persisted width
+when it is off, and keeps the measured offset for later pages. The tests then
+assert the actual plugin width, which a plugin margin or gutter would change.
 The populated images contain Pinned, Active, Snoozed, and Settled.
 Titles, project name, branch, order, locale, and timezone are fixed. A capture
 stylesheet hides relative update/wake labels while retaining layout, reduced

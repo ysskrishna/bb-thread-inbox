@@ -21,7 +21,8 @@ export function unexpectedSeedEvents(events) {
 // leave the pending turn to start afterwards; the fixture then looks idle to
 // the seed checks, starts a provider turn moments later, and stays working.
 // Waiting for turn/started and stopping in-process keeps the gap to a few ms,
-// before the provider makes its first request.
+// normally before the provider makes its first request; if it ever gets one
+// out, its error event still fails the seed checks.
 export async function stopFirstTurn(url, threadId, { waitMs = 30_000 } = {}) {
   const thread = `${url}/api/v1/threads/${encodeURIComponent(threadId)}`;
   const started = await fetch(`${thread}/events/wait?type=turn%2Fstarted&waitMs=${waitMs}`, {
