@@ -27,7 +27,8 @@ export interface SidebarSettingsValues {
   inactiveAfterHours: number;
   showRunningChildrenWhenCollapsed: boolean;
   autoSettleInactive: boolean;
-  autoSettleAfterDays: number;
+  /** Minutes without activity before a thread settles. */
+  autoSettleAfterMinutes: number;
   autoSettleOnMerge: boolean;
   autoSettleKeepPullRequests: boolean;
   childSortField: ChildThreadSortField;
@@ -61,7 +62,7 @@ export const DEFAULT_SIDEBAR_SETTINGS: SidebarSettingsValues = {
   inactiveAfterHours: DEFAULT_INACTIVE_AFTER_HOURS,
   showRunningChildrenWhenCollapsed: false,
   autoSettleInactive: true,
-  autoSettleAfterDays: 7,
+  autoSettleAfterMinutes: 7 * 24 * 60,
   autoSettleOnMerge: true,
   autoSettleKeepPullRequests: false,
   childSortField: "created",
@@ -123,4 +124,17 @@ export function childThreadSettingsOf(
     ),
     childIconStyle: oneOf(CHILD_THREAD_ICON_STYLES, value.childIconStyle, DEFAULT_SIDEBAR_SETTINGS.childIconStyle),
   };
+}
+
+/**
+ * The auto-settle wait in minutes from an untrusted record. Settings saved
+ * before minutes existed carry a whole number of days instead.
+ */
+export function autoSettleAfterMinutesOf(value: {
+  autoSettleAfterMinutes?: unknown;
+  autoSettleAfterDays?: unknown;
+}): number | undefined {
+  if (typeof value.autoSettleAfterMinutes === "number") return value.autoSettleAfterMinutes;
+  if (typeof value.autoSettleAfterDays === "number") return value.autoSettleAfterDays * 24 * 60;
+  return undefined;
 }

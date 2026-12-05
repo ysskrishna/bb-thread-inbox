@@ -1,7 +1,13 @@
 import { z } from "zod";
 import type { ServerContext } from "./server-context";
 import { sidebarSettingsSchema } from "./contract";
-import { DEFAULT_SIDEBAR_SETTINGS, threadDisplayOf, type SidebarSettingsValues } from "./sidebar-settings-values";
+import { MINUTES_PER_DAY } from "./auto-settle";
+import {
+  autoSettleAfterMinutesOf,
+  DEFAULT_SIDEBAR_SETTINGS,
+  threadDisplayOf,
+  type SidebarSettingsValues,
+} from "./sidebar-settings-values";
 
 // Derive each field's fallback from the shared defaults. Adding a setting
 // needs no repository change, and one invalid field cannot discard others.
@@ -47,12 +53,14 @@ export async function createServerSettings(ctx: ServerContext) {
         throw new Error("Expected a JSON object");
       }
       // Merge defaults before parsing so older JSON also covers new fields.
-      // Thread display falls back to the old switch, not the default.
+      // Thread display falls back to the old switch, not the default, and the
+      // settle wait falls back to the whole days older versions saved.
       const threadDisplay = threadDisplayOf(stored);
       return sidebarSettingsSchema.parse(
         storedSettingsSchema.parse({
           ...defaults,
           ...stored,
+          autoSettleAfterMinutes: autoSettleAfterMinutesOf(stored) ?? defaults.autoSettleAfterMinutes,
           threadDisplay,
           compactWorkingThreads: threadDisplay !== "full",
         }),
@@ -68,6 +76,29 @@ export async function createServerSettings(ctx: ServerContext) {
   const writeSidebarSettings = (values: SidebarSettingsValues): void => {
     ctx.db.prepare("UPDATE sidebar_settings SET settings_json = ? WHERE id = 1").run(JSON.stringify(values));
   };
+
+  // Older versions saved the settle wait in whole days. Rewrite it as minutes
+  // once; readSidebarSettings converts the old key and drops it.
+  const storedJson = (
+    ctx.db.prepare("SELECT settings_json FROM sidebar_settings WHERE id = 1").get() as
+      | { settings_json: string | null }
+      | undefined
+  )?.settings_json;
+  if (storedJson != null) {
+    try {
+      const stored: unknown = JSON.parse(storedJson);
+      if (
+        stored !== null &&
+        typeof stored === "object" &&
+        "autoSettleAfterDays" in stored &&
+        !("autoSettleAfterMinutes" in stored)
+      ) {
+        writeSidebarSettings(readSidebarSettings());
+      }
+    } catch {
+      // readSidebarSettings already reports unreadable JSON and uses defaults.
+    }
+  }
 
   const hasStoredSidebarSettings =
     ctx.db.prepare(`SELECT 1 FROM sidebar_settings WHERE id = 1 AND settings_json IS NOT NULL`).get() !== undefined;
@@ -107,10 +138,10 @@ export async function createServerSettings(ctx: ServerContext) {
           typeof values.autoSettleInactive === "boolean"
             ? values.autoSettleInactive
             : DEFAULT_SIDEBAR_SETTINGS.autoSettleInactive,
-        autoSettleAfterDays:
+        autoSettleAfterMinutes:
           typeof values.autoSettleAfterDays === "string"
-            ? Number(values.autoSettleAfterDays)
-            : DEFAULT_SIDEBAR_SETTINGS.autoSettleAfterDays,
+            ? Number(values.autoSettleAfterDays) * MINUTES_PER_DAY
+            : DEFAULT_SIDEBAR_SETTINGS.autoSettleAfterMinutes,
         autoSettleKeepPullRequests:
           typeof values.autoSettleKeepPullRequests === "boolean"
             ? values.autoSettleKeepPullRequests

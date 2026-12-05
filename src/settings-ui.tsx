@@ -198,54 +198,6 @@ export function SettingsSelect({ className, ...props }: ComponentProps<"select">
   );
 }
 
-/** "After [12] hours without activity", with its range error underneath. */
-export function InlineNumber({
-  label,
-  prefix,
-  suffix,
-  value,
-  min,
-  max,
-  valid,
-  errorId,
-  onChange,
-}: {
-  label: string;
-  prefix: string;
-  suffix: string;
-  value: number;
-  min: number;
-  max: number;
-  valid: boolean;
-  errorId: string;
-  onChange: (value: number) => void;
-}) {
-  return (
-    <div>
-      <div className="flex items-center gap-2 text-xs text-muted-foreground">
-        <span>{prefix}</span>
-        <input
-          type="number"
-          aria-label={label}
-          min={min}
-          max={max}
-          value={Number.isNaN(value) ? "" : value}
-          aria-invalid={!valid}
-          aria-describedby={valid ? undefined : errorId}
-          onChange={(event) => onChange(Number(event.target.value))}
-          className="h-7 w-16 rounded-md border border-border bg-background px-2 text-right text-sm tabular-nums text-foreground outline-none focus-visible:border-ring focus-visible:ring-1 focus-visible:ring-ring aria-[invalid=true]:border-destructive"
-        />
-        <span>{suffix}</span>
-      </div>
-      {valid ? null : (
-        <p id={errorId} className="mt-1 text-2xs text-destructive">
-          Enter a whole number from {min} to {max}.
-        </p>
-      )}
-    </div>
-  );
-}
-
 // Every settings and dialog button: one height, and one keyboard focus ring.
 const buttonClass =
   "h-8 shrink-0 rounded-md px-3 text-xs font-medium focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50";
