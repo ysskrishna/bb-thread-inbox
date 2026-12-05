@@ -7,6 +7,7 @@
 - The marketplace listing guide now describes self-publishing from releases; the registry pull request and range-bump steps were removed.
 - `package.json` sets the listing category and screenshots from the release instead of the legacy registry entry.
 - Development and tests use stable bb 0.51.0 and its plugin SDK 0.6.216 instead of a nightly bb, with the same behavior for users.
+- A child thread's header names its parent with a standard header button: an arrow-up-left icon and "Parent: <title>", with long titles shortened and the full title in the tooltip. On a narrow header bb moves it into the thread menu. It replaces the round chip, so the parent's status disc or provider icon no longer shows there, and `bb plugin build` no longer warns about the retired header slot.
 
 ## [0.2.1] - 2026-12-02
 

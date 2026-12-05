@@ -3,9 +3,8 @@
 import { definePluginApp } from "@get-bb/plugin-sdk/app";
 import "./src/theme.css";
 import { ThreadInbox } from "./src/ThreadInbox";
-import { ParentChip } from "./src/ParentChip";
 import { SidebarSettings } from "./src/SidebarSettings";
-import { registerThreadHeaderAction } from "./src/bb-sdk";
+import { PARENT_ICON, ParentIcon, parentHeaderAction } from "./src/parent-header-action";
 import { registerSnoozeCommands } from "./src/lib/snooze-commands";
 
 export default definePluginApp((app) => {
@@ -21,14 +20,11 @@ export default definePluginApp((app) => {
     component: ThreadInbox,
   });
 
-  // An open child thread names its parent here. The list draws a child inside
-  // its parent's row, not as a row of its own, so this chip is the way back
-  // up from the child's own page.
-  registerThreadHeaderAction(app.slots, {
-    id: "parent",
-    title: "Parent thread",
-    component: ParentChip,
-  });
+  // An open child thread names its parent in its header. The list draws a
+  // child inside its parent's row, not as a row of its own, so this button is
+  // the way back up from the child's own page.
+  app.experimental_icons.register({ name: PARENT_ICON, component: ParentIcon });
+  app.slots.experimental_threadAction(parentHeaderAction);
 
   // Palette commands act on the thread in view, so a thread can be snoozed
   // without finding its row.
