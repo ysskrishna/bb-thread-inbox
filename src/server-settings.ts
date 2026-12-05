@@ -20,27 +20,39 @@ const storedSettingsSchema = z.object(
   ),
 );
 
-// Settling finished pull requests became opt-in. Installs that already had
-// sidebar data keep it on until they save their own settings; a new install
-// has empty tables when this runs, so it gets the new default.
-export const INSTALL_DEFAULTS_MIGRATIONS = [
-  `CREATE TABLE IF NOT EXISTS install_defaults (name TEXT PRIMARY KEY)`,
-  `INSERT OR IGNORE INTO install_defaults (name)
-   SELECT 'settle-finished-pull-requests'
-    WHERE EXISTS (SELECT 1 FROM thread_lifecycle)
+// Whether the plugin already had sidebar data when a migration runs. A new
+// install has empty tables then, so it gets the new default.
+const HAD_SIDEBAR_DATA = `EXISTS (SELECT 1 FROM thread_lifecycle)
        OR EXISTS (SELECT 1 FROM inbox_order)
        OR EXISTS (SELECT 1 FROM project_icons)
        OR EXISTS (SELECT 1 FROM project_colors)
        OR EXISTS (SELECT 1 FROM title_recovery_attempts)
-       OR EXISTS (SELECT 1 FROM sidebar_settings WHERE settings_json IS NOT NULL)`,
+       OR EXISTS (SELECT 1 FROM sidebar_settings WHERE settings_json IS NOT NULL)`;
+
+// Settling finished pull requests became opt-in. Installs that already had
+// sidebar data keep it on until they save their own settings.
+export const INSTALL_DEFAULTS_MIGRATIONS = [
+  `CREATE TABLE IF NOT EXISTS install_defaults (name TEXT PRIMARY KEY)`,
+  `INSERT OR IGNORE INTO install_defaults (name)
+   SELECT 'settle-finished-pull-requests'
+    WHERE ${HAD_SIDEBAR_DATA}`,
 ];
 
+// The default settle wait became one day. Installs that already had sidebar
+// data keep seven days until they save their own settings, so an upgrade
+// never settles threads that were idle between one and seven days.
+export const SEVEN_DAY_SETTLE_DEFAULT_MIGRATION = `INSERT OR IGNORE INTO install_defaults (name)
+   SELECT 'settle-after-seven-days'
+    WHERE ${HAD_SIDEBAR_DATA}`;
+
 export async function createServerSettings(ctx: ServerContext) {
-  const keepsFinishedPullRequestSettling =
-    ctx.db.prepare(`SELECT 1 FROM install_defaults WHERE name = 'settle-finished-pull-requests'`).get() !== undefined;
-  const defaults: SidebarSettingsValues = keepsFinishedPullRequestSettling
-    ? { ...DEFAULT_SIDEBAR_SETTINGS, autoSettleOnMerge: true }
-    : DEFAULT_SIDEBAR_SETTINGS;
+  const hasInstallDefault = (name: string) =>
+    ctx.db.prepare(`SELECT 1 FROM install_defaults WHERE name = ?`).get(name) !== undefined;
+  const defaults: SidebarSettingsValues = {
+    ...DEFAULT_SIDEBAR_SETTINGS,
+    ...(hasInstallDefault("settle-finished-pull-requests") ? { autoSettleOnMerge: true } : {}),
+    ...(hasInstallDefault("settle-after-seven-days") ? { autoSettleAfterMinutes: 7 * MINUTES_PER_DAY } : {}),
+  };
 
   const readSidebarSettings = (): SidebarSettingsValues => {
     const row = ctx.db.prepare("SELECT settings_json FROM sidebar_settings WHERE id = 1").get() as
@@ -141,7 +153,7 @@ export async function createServerSettings(ctx: ServerContext) {
         autoSettleAfterMinutes:
           typeof values.autoSettleAfterDays === "string"
             ? Number(values.autoSettleAfterDays) * MINUTES_PER_DAY
-            : DEFAULT_SIDEBAR_SETTINGS.autoSettleAfterMinutes,
+            : defaults.autoSettleAfterMinutes,
         autoSettleKeepPullRequests:
           typeof values.autoSettleKeepPullRequests === "boolean"
             ? values.autoSettleKeepPullRequests

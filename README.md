@@ -110,7 +110,7 @@ Click **Search threads** in the sidebar. BB's native search opens a filed conver
 <details>
 <summary><b>Configure automatic settling</b></summary>
 
-Open **Settings > Thread Inbox**. **Settle after** sets how long a thread can go without activity: 30 minutes, 1 hour, 6 hours, 1 day, 7 days, or **Custom** with 5 to 129600 minutes (90 days). Waits saved in days by earlier versions carry over as minutes. Defaults are seven days of inactivity, merged-PR settling on, and PR inactivity protection off. **Keep threads with a PR** exempts known PR threads from inactivity; merge and close rules still apply. Unknown PR state keeps the thread in place. Rules run when the sidebar opens and every five minutes on the server, so a thread can settle up to about five minutes after its wait ends.
+Open **Settings > Thread Inbox**. **Settle after** sets how long a thread can go without activity: 30 minutes, 1 hour, 6 hours, 1 day, 7 days, or **Custom** with 5 to 129600 minutes (90 days). Waits saved in days by earlier versions carry over as minutes. Defaults are one day of inactivity, merged-PR settling on, and PR inactivity protection off. An install that had Thread Inbox data before minute waits existed keeps seven days until you change it. **Keep threads with a PR** exempts known PR threads from inactivity; merge and close rules still apply. Unknown PR state keeps the thread in place. Rules run when the sidebar opens and every five minutes on the server, so a thread can settle up to about five minutes after its wait ends.
 
 ![Thread Inbox preferences in dark mode](docs/screenshots/settings-dark.png)
 

@@ -58,7 +58,7 @@ it("shows auto-settle controls first and persists the PR protection switch", asy
   const slot = wired.mount("settings");
   const keep = await screen.findByRole("switch", { name: "Keep threads with a PR" });
   expect(keep.getAttribute("aria-checked")).toBe("false");
-  expect(screen.getByRole("combobox", { name: "Settle after" }).textContent).toBe("7 days");
+  expect(screen.getByRole("combobox", { name: "Settle after" }).textContent).toBe("1 day");
   expect(screen.queryByRole("switch", { name: "Inactive shelf" })).toBeNull();
   expect(screen.getByText("Advanced settings").closest("details")!.open).toBe(false);
   expect(screen.queryByText("Project appearance")).toBeNull();

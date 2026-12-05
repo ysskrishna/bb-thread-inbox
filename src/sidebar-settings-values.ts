@@ -62,7 +62,7 @@ export const DEFAULT_SIDEBAR_SETTINGS: SidebarSettingsValues = {
   inactiveAfterHours: DEFAULT_INACTIVE_AFTER_HOURS,
   showRunningChildrenWhenCollapsed: false,
   autoSettleInactive: true,
-  autoSettleAfterMinutes: 7 * 24 * 60,
+  autoSettleAfterMinutes: 24 * 60,
   autoSettleOnMerge: true,
   autoSettleKeepPullRequests: false,
   childSortField: "created",

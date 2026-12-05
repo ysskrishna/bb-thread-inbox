@@ -79,7 +79,7 @@ test("core sidebar auto-settle settings persist", async ({ page, request }) => {
   const keep = page.getByRole("switch", { name: "Keep threads with a PR" });
   await expect(keep).toHaveAttribute("aria-checked", "false");
   await expect(page.getByRole("switch", { name: "Working shelf" })).toBeVisible();
-  await expect(page.getByRole("combobox", { name: "Settle after" })).toHaveText("7 days");
+  await expect(page.getByRole("combobox", { name: "Settle after" })).toHaveText("1 day");
   await expect(page.getByRole("switch", { name: "Inactive shelf" })).not.toBeVisible();
   await keep.click();
   await expect.poll(async () => (await rpc(request, "getSidebarSettings")).autoSettleKeepPullRequests).toBe(true);

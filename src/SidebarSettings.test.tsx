@@ -320,7 +320,7 @@ it.each([
 it("saves a preset settle wait and offers 30 minutes to 7 days", async () => {
   const writes = renderSettings();
   const select = await screen.findByRole("combobox", { name: "Settle after" });
-  expect(select.textContent).toBe("7 days");
+  expect(select.textContent).toBe("1 day");
   fireEvent.keyDown(select, { key: "Enter" });
   expect(screen.getAllByRole("option").map((option) => option.textContent)).toEqual([
     "30 minutes",

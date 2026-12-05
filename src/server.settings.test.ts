@@ -313,7 +313,7 @@ it("keeps the legacy switch in step when thread display changes", async () => {
   });
 });
 
-it("keeps settling finished pull requests on for installs that already had sidebar data", async () => {
+it("keeps settling finished pull requests and the seven-day settle wait for installs that already had sidebar data", async () => {
   const { bb, harness } = createFakePluginHost({ pluginId: "bb-thread-inbox" });
   // The shape the first release created, with one stored shelf choice.
   bb.storage.database().exec(
@@ -322,8 +322,12 @@ it("keeps settling finished pull requests on for installs that already had sideb
   );
   await plugin(bb);
   disposers.push(() => harness.lifecycle.dispose());
-  await expect(harness.behavior.callRpc("getSidebarSettings", {})).resolves.toMatchObject({ autoSettleOnMerge: true });
+  await expect(harness.behavior.callRpc("getSidebarSettings", {})).resolves.toMatchObject({
+    autoSettleOnMerge: true,
+    autoSettleAfterMinutes: 7 * 24 * 60,
+  });
   await expect(harness.behavior.callRpc("updateSidebarSettings", { autoSettleOnMerge: false })).resolves.toMatchObject({
     autoSettleOnMerge: false,
+    autoSettleAfterMinutes: 7 * 24 * 60,
   });
 });
