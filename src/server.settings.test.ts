@@ -15,7 +15,7 @@ describe("lifecycle RPC", () => {
         inactiveAfterHours: 12,
         showRunningChildrenWhenCollapsed: false,
         autoSettleInactive: false,
-        autoSettleAfterDays: 7,
+        autoSettleAfterMinutes: 10_080,
         autoSettleOnMerge: false,
         childSortField: "activity",
         childSortDirection: "descending",
@@ -33,7 +33,7 @@ describe("lifecycle RPC", () => {
       inactiveAfterHours: 12,
       showRunningChildrenWhenCollapsed: false,
       autoSettleInactive: false,
-      autoSettleAfterDays: 7,
+      autoSettleAfterMinutes: 10_080,
       autoSettleOnMerge: false,
       childSortField: "activity",
       childSortDirection: "descending",
@@ -53,7 +53,7 @@ describe("lifecycle RPC", () => {
         inactiveAfterHours: 12,
         showRunningChildrenWhenCollapsed: false,
         autoSettleInactive: false,
-        autoSettleAfterDays: 7,
+        autoSettleAfterMinutes: 10_080,
         autoSettleOnMerge: false,
         childSortField: "activity",
         childSortDirection: "descending",
@@ -101,7 +101,7 @@ describe("lifecycle RPC", () => {
         inactiveAfterHours: 6,
         showRunningChildrenWhenCollapsed: true,
         autoSettleInactive: true,
-        autoSettleAfterDays: 3,
+        autoSettleAfterMinutes: 4320,
         autoSettleOnMerge: true,
         childSortField: "created",
         childSortDirection: "ascending",
@@ -158,7 +158,7 @@ describe("lifecycle RPC", () => {
       inactiveAfterHours: 18,
       showRunningChildrenWhenCollapsed: false,
       autoSettleInactive: false,
-      autoSettleAfterDays: 14,
+      autoSettleAfterMinutes: 20_160,
       autoSettleOnMerge: false,
       childSortField: "created",
       childSortDirection: "ascending",
@@ -229,6 +229,39 @@ it("defaults missing and invalid JSON fields without losing valid settings", asy
     inactiveAfterHours: 18,
     autoSettleInactive: false,
   });
+});
+
+it.each([
+  [3, 4320],
+  [1, 1440],
+  [90, 129_600],
+])("converts a stored %i-day settle wait to %i minutes once without losing other settings", async (days, minutes) => {
+  const { bb, harness } = createFakePluginHost({ pluginId: "bb-thread-inbox" });
+  await plugin(bb);
+  disposers.push(() => harness.lifecycle.dispose());
+  const db = bb.storage.database();
+  const { autoSettleAfterMinutes: _, ...older } = {
+    ...DEFAULT_SIDEBAR_SETTINGS,
+    snoozePresets: "20m, 6h",
+    autoSettleOnMerge: false,
+    workingShelf: false,
+  };
+  db.prepare("UPDATE sidebar_settings SET settings_json = ? WHERE id = 1").run(
+    JSON.stringify({ ...older, autoSettleAfterDays: days }),
+  );
+  const expected = { ...older, autoSettleAfterMinutes: minutes };
+  await expect(harness.behavior.callRpc("getSidebarSettings", {})).resolves.toEqual(expected);
+
+  const reloaded = await harness.lifecycle.reload(plugin);
+  disposers.push(() => reloaded.harness.lifecycle.dispose());
+  const stored = reloaded.bb.storage
+    .database()
+    .prepare("SELECT settings_json FROM sidebar_settings WHERE id = 1")
+    .get() as {
+    settings_json: string;
+  };
+  expect(JSON.parse(stored.settings_json)).toEqual(expected);
+  await expect(reloaded.harness.behavior.callRpc("getSidebarSettings", {})).resolves.toEqual(expected);
 });
 
 it.each(["", "{broken", "null", "[]", "42", '"settings"'])("defaults malformed JSON %s", async (stored) => {

@@ -53,9 +53,9 @@ async function load(threads: ProjectThread[], row: (environmentId: string) => Ro
     ((await harness.behavior.callRpc("listLifecycle", {})) as LifecycleListResult).rows
       .filter((lifecycle) => lifecycle.settledAt !== null)
       .map((lifecycle) => lifecycle.threadId);
-  const changeRules = async (autoSettleAfterDays: number) => {
+  const changeRules = async (autoSettleAfterMinutes: number) => {
     const settings = (await harness.behavior.callRpc("getSidebarSettings", {})) as Record<string, unknown>;
-    await harness.behavior.callRpc("updateSidebarSettings", { ...settings, autoSettleAfterDays });
+    await harness.behavior.callRpc("updateSidebarSettings", { ...settings, autoSettleAfterMinutes });
   };
   return {
     batches,
@@ -134,7 +134,7 @@ describe("automatic settle leaves settled threads alone", () => {
       .run("thr", old + 1000);
     await expect(policy.evaluate()).resolves.toEqual({ changedThreadIds: [] });
     expect(policy.batches).toEqual([]);
-    await policy.changeRules(90);
+    await policy.changeRules(90 * 24 * 60);
     await policy.evaluate();
     expect(policy.batches).toEqual([]);
     await expect(policy.settledIds()).resolves.toEqual(["thr"]);

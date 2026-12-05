@@ -129,7 +129,7 @@ export const defaultSidebarSettings = {
   inactiveThreadsEnabled: true,
   showRunningChildrenWhenCollapsed: true,
   dockShelves: false,
-  autoSettleAfterDays: 3,
+  autoSettleAfterMinutes: 3 * 24 * 60,
   autoSettleOnMerge: false,
   autoSettleKeepPullRequests: true,
   threadDisplay: "full" as const,

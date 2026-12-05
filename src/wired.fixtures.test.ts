@@ -9,6 +9,7 @@ import { fireEvent, screen, within } from "@testing-library/react";
 import { createWired } from "./test-wired";
 import { deferred, loadInboxApp, thread } from "./test-inbox";
 import { DEFAULT_SIDEBAR_SETTINGS } from "./sidebar-settings-values";
+import { formatAutoSettleDuration } from "./auto-settle";
 import hashes from "./fixtures/sha256.json";
 
 vi.mock("sonner", async () => (await import("./test-inbox")).sonnerMock());
@@ -33,6 +34,12 @@ const releaseSettings = {
   workingShelf: true,
   dockShelves: true,
 };
+// Releases before minutes saved the settle wait in whole days.
+const { autoSettleAfterDays: _, ...releaseSettingsWithoutDays } = releaseSettings;
+const releaseSettingsInMinutes = {
+  ...releaseSettingsWithoutDays,
+  autoSettleAfterMinutes: releaseSettings.autoSettleAfterDays * 24 * 60,
+};
 // Releases before Thread display saved only the switch, which now decides it.
 const migratedThreadDisplay = { threadDisplay: "compact-working" } as const;
 const snapshots = [
@@ -40,7 +47,7 @@ const snapshots = [
     version: "v0.2.34",
     settings: {
       ...DEFAULT_SIDEBAR_SETTINGS,
-      ...releaseSettings,
+      ...releaseSettingsInMinutes,
       ...migratedThreadDisplay,
       projectColorsEnabled: false,
       projectColorDisplay: "all",
@@ -50,7 +57,7 @@ const snapshots = [
     version: "main-3578240",
     settings: {
       ...DEFAULT_SIDEBAR_SETTINGS,
-      ...releaseSettings,
+      ...releaseSettingsInMinutes,
       ...migratedThreadDisplay,
       projectColorsEnabled: true,
       projectColorDisplay: "full",
@@ -63,7 +70,7 @@ const databaseSnapshots = [
     version: "json-e77d70b",
     settings: {
       ...DEFAULT_SIDEBAR_SETTINGS,
-      ...releaseSettings,
+      ...releaseSettingsInMinutes,
       ...migratedThreadDisplay,
       projectColorsEnabled: true,
       projectColorDisplay: "full",
@@ -215,16 +222,14 @@ function assertSettingsControls(container: HTMLElement, settings: (typeof snapsh
   ] as const) {
     expect(ui.getByRole("combobox", { name: label })).toHaveProperty("value", settings[field]);
   }
-  // These controls are conditional. Reveal each while RPC and save timers stay gated,
+  // The settle wait is conditional. Reveal it while RPC and save timers stay gated,
   // check its cached value, then restore the original switch state.
-  for (const [toggle, label, field] of [
-    ["Auto-settle inactive threads", "Days of inactivity before auto-settle", "autoSettleAfterDays"],
-  ] as const) {
-    const control = ui.getByRole("switch", { name: toggle });
-    fireEvent.click(control);
-    expect(ui.getByRole("spinbutton", { name: label })).toHaveProperty("value", String(settings[field]));
-    fireEvent.click(control);
-  }
+  const autoSettle = ui.getByRole("switch", { name: "Auto-settle inactive threads" });
+  fireEvent.click(autoSettle);
+  expect(ui.getByRole("combobox", { name: "Settle after" }).textContent).toBe(
+    formatAutoSettleDuration(settings.autoSettleAfterMinutes),
+  );
+  fireEvent.click(autoSettle);
   expect(ui.queryByRole("switch", { name: "Project colors" })).toBeNull();
   expect(ui.queryByRole("combobox", { name: "Show project stripes in" })).toBeNull();
 }
