@@ -5,6 +5,7 @@ import {
   ArrowRight01Icon,
   ArrowTurnBackwardIcon,
   ArrowUp01Icon,
+  ArrowUpLeft01Icon,
   ArrowUpDownIcon,
   BrushCleaningIcon,
   Calendar03Icon,
@@ -40,6 +41,7 @@ import { cn } from "../lib/utils";
 const ICON_MAP = {
   ArrowTurnBackward: ArrowTurnBackwardIcon,
   ArrowUpDown: ArrowUpDownIcon,
+  ArrowUpLeft: ArrowUpLeft01Icon,
   Clean: BrushCleaningIcon,
   Calendar: Calendar03Icon,
   Car: Car05Icon,
