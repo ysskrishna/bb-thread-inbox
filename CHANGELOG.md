@@ -2,8 +2,14 @@
 
 ## [Unreleased]
 
+### Added
+
+- Auto-settle waits can be 30 minutes, 1 hour, 6 hours, 1 day, 7 days, or a custom 5 to 129600 minutes. A wait saved in days converts to minutes once, and a value that matches no preset shows as Custom.
+
 ### Changed
 
+- New installs settle inactive threads after 1 day instead of 7 days. Existing installs keep their saved wait, or 7 days if they never changed it.
+- Settle waits are now saved in minutes. Rolling back to an older version after upgrading resets the wait to that version's 7-day default; other settings are kept.
 - The marketplace listing guide now describes self-publishing from releases; the registry pull request and range-bump steps were removed.
 - `package.json` sets the listing category and screenshots from the release instead of the legacy registry entry.
 - Development and tests use stable bb 0.51.0 and its plugin SDK 0.6.216 instead of a nightly bb, with the same behavior for users.

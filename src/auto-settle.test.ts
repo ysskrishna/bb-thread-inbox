@@ -4,7 +4,8 @@ import {
   decideAutoSettle,
   decideAutoSettledThread,
   isAutoSettled,
-  parseAutoSettleAfterDays,
+  formatAutoSettleDuration,
+  parseAutoSettleAfterMinutes,
   type AutoSettleLifecycleState,
   type AutoSettleThread,
 } from "./auto-settle";
@@ -39,7 +40,7 @@ const quietThread: AutoSettleThread = {
   updatedAt: 6 * DAY,
 };
 
-const settings = { afterDays: 3, onMerge: true, keepPullRequests: true };
+const settings = { afterMinutes: 4320, onMerge: true, keepPullRequests: true };
 
 describe("automatic settle policy", () => {
   it("looks up pull requests only for threads the policy can change", () => {
@@ -120,12 +121,42 @@ describe("automatic settle policy", () => {
     ).toBe("unsettle");
   });
 
-  it("accepts only configured inactivity thresholds from 1 through 90", () => {
-    expect(parseAutoSettleAfterDays(true, "3")).toBe(3);
-    expect(parseAutoSettleAfterDays(false, "3")).toBeNull();
-    expect(parseAutoSettleAfterDays(true, "0")).toBeNull();
-    expect(parseAutoSettleAfterDays(true, "3.5")).toBeNull();
-    expect(parseAutoSettleAfterDays(true, "91")).toBeNull();
+  it("accepts only configured inactivity thresholds from 5 minutes through 90 days", () => {
+    expect(parseAutoSettleAfterMinutes(true, "4320")).toBe(4320);
+    expect(parseAutoSettleAfterMinutes(false, "4320")).toBeNull();
+    expect(parseAutoSettleAfterMinutes(true, "5")).toBe(5);
+    expect(parseAutoSettleAfterMinutes(true, "129600")).toBe(129600);
+    expect(parseAutoSettleAfterMinutes(true, "4")).toBeNull();
+    expect(parseAutoSettleAfterMinutes(true, "3.5")).toBeNull();
+    expect(parseAutoSettleAfterMinutes(true, "129601")).toBeNull();
+  });
+
+  it.each([
+    ["30 minutes", 30],
+    ["6 hours", 360],
+    ["7 days", 10_080],
+    ["a custom 90 minutes", 90],
+  ])("settles a thread idle longer than %s and keeps one idle less", (_, afterMinutes) => {
+    const wait = afterMinutes * 60 * 1_000;
+    const decide = (idleMs: number) =>
+      decideAutoSettle({
+        lifecycle: null,
+        now: NOW,
+        pullRequest: { outcome: "absent" },
+        settings: { ...settings, afterMinutes },
+        thread: { ...quietThread, createdAt: 0, latestAttentionAt: NOW - idleMs, updatedAt: NOW - idleMs },
+      });
+    expect(decide(wait + 60_000)).toBe("settle");
+    expect(decide(wait - 60_000)).toBe("keep");
+  });
+
+  it("describes a wait in days, hours and minutes", () => {
+    expect(formatAutoSettleDuration(30)).toBe("30 minutes");
+    expect(formatAutoSettleDuration(60)).toBe("1 hour");
+    expect(formatAutoSettleDuration(90)).toBe("1 hour 30 minutes");
+    expect(formatAutoSettleDuration(4320)).toBe("3 days");
+    expect(formatAutoSettleDuration(129_600)).toBe("90 days");
+    expect(formatAutoSettleDuration(1501)).toBe("1 day 1 hour 1 minute");
   });
 
   it("settles an inactive thread and reverses it after fresh attention", () => {
@@ -176,7 +207,7 @@ describe("automatic settle policy", () => {
           lifecycle: null,
           now: NOW,
           pullRequest: { outcome: "available", state, updatedAt },
-          settings: { afterDays: null, onMerge },
+          settings: { afterMinutes: null, onMerge },
           thread: quietThread,
         });
       expect(decide(true)).toBe("settle");
@@ -194,7 +225,7 @@ describe("automatic settle policy", () => {
           state: "merged",
           updatedAt: new Date(7 * DAY).toISOString(),
         },
-        settings: { afterDays: null, onMerge: true },
+        settings: { afterMinutes: null, onMerge: true },
         thread: { ...quietThread, updatedAt: 8 * DAY },
       }),
     ).toBe("keep");
@@ -210,7 +241,7 @@ describe("automatic settle policy", () => {
           state: "closed",
           updatedAt: "not-a-timestamp",
         },
-        settings: { afterDays: 1, onMerge: true },
+        settings: { afterMinutes: 1440, onMerge: true },
         thread: quietThread,
       }),
     ).toBe("keep");
@@ -223,7 +254,7 @@ describe("automatic settle policy", () => {
           state: "closed",
           updatedAt: "not-a-timestamp",
         },
-        settings: { afterDays: 1, onMerge: true },
+        settings: { afterMinutes: 1440, onMerge: true },
         thread: quietThread,
       }),
     ).toBe("keep");

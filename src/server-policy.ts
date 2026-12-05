@@ -7,7 +7,7 @@ import {
   decideAutoSettle,
   decideAutoSettledThread,
   isAutoSettled,
-  parseAutoSettleAfterDays,
+  parseAutoSettleAfterMinutes,
   type AutoSettlePullRequest,
 } from "./auto-settle";
 import { threadTreeIds } from "./thread-tree";
@@ -146,7 +146,10 @@ export function createServerPolicy(
       const settingsRevision = policySettingsRevision;
       const configured = readSidebarSettings();
       const policySettings = {
-        afterDays: parseAutoSettleAfterDays(configured.autoSettleInactive, String(configured.autoSettleAfterDays)),
+        afterMinutes: parseAutoSettleAfterMinutes(
+          configured.autoSettleInactive,
+          String(configured.autoSettleAfterMinutes),
+        ),
         onMerge: configured.autoSettleOnMerge,
         keepPullRequests: configured.autoSettleKeepPullRequests,
       };

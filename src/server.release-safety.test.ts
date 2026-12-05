@@ -183,7 +183,7 @@ describe("release lifecycle safety", () => {
     const before = await h.behavior.callRpc("listLifecycle", {});
     await h.behavior.callRpc(
       "updateSidebarSettings",
-      eligible ? { autoSettleAfterDays: 4 } : { autoSettleInactive: false, autoSettleOnMerge: false },
+      eligible ? { autoSettleAfterMinutes: 4 * 24 * 60 } : { autoSettleInactive: false, autoSettleOnMerge: false },
     );
     await h.behavior.callRpc("evaluateAutoSettle", {});
     expect(await h.behavior.callRpc("listLifecycle", {})).toEqual(before);

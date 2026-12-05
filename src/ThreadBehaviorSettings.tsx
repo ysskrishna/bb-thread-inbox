@@ -1,22 +1,13 @@
-import { MAX_AUTO_SETTLE_AFTER_DAYS, MIN_AUTO_SETTLE_AFTER_DAYS } from "./auto-settle";
-import {
-  InlineNumber,
-  SettingRow,
-  SettingsSection,
-  SettingsGroup,
-  SwitchRow,
-  type SettingsDraftSectionProps,
-} from "./settings-ui";
+import { AutoSettleDurationSetting } from "./AutoSettleDurationSetting";
+import { SettingRow, SettingsSection, SettingsGroup, SwitchRow, type SettingsDraftSectionProps } from "./settings-ui";
 
 export function ThreadBehaviorSettings({
   draft,
   update,
   status,
-  autoSettleDaysValid,
   snoozePresetsError,
   snoozePreview,
 }: SettingsDraftSectionProps & {
-  autoSettleDaysValid: boolean;
   snoozePresetsError: string | null;
   snoozePreview: string[];
 }) {
@@ -30,16 +21,9 @@ export function ThreadBehaviorSettings({
           onChange={(checked) => update("autoSettleInactive", checked)}
         >
           {draft.autoSettleInactive ? (
-            <InlineNumber
-              label="Days of inactivity before auto-settle"
-              prefix="After"
-              suffix="days without activity"
-              value={draft.autoSettleAfterDays}
-              min={MIN_AUTO_SETTLE_AFTER_DAYS}
-              max={MAX_AUTO_SETTLE_AFTER_DAYS}
-              valid={autoSettleDaysValid}
-              errorId="auto-settle-days-error"
-              onChange={(value) => update("autoSettleAfterDays", value)}
+            <AutoSettleDurationSetting
+              minutes={draft.autoSettleAfterMinutes}
+              onChange={(minutes) => update("autoSettleAfterMinutes", minutes)}
             />
           ) : null}
         </SwitchRow>
