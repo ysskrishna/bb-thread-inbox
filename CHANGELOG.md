@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- Auto-settle waits can be 30 minutes, 1 hour, 6 hours, 1 day, 7 days, or a custom 5 to 129600 minutes. A wait saved in days converts to minutes once, and a value that matches no preset shows as Custom.
+
 ### Changed
 
 - The marketplace listing guide now describes self-publishing from releases; the registry pull request and range-bump steps were removed.
