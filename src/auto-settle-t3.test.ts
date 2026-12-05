@@ -24,7 +24,7 @@ function decide(state: "open" | "draft" | "merged" | "closed", keepPullRequests 
     lifecycle: null,
     now,
     thread,
-    settings: { afterDays: 7, onMerge, keepPullRequests },
+    settings: { afterMinutes: 10080, onMerge, keepPullRequests },
     pullRequest: { outcome: "available", state, updatedAt: new Date(now).toISOString() },
   });
 }
@@ -41,7 +41,7 @@ describe("T3 automatic settling", () => {
         lifecycle: null,
         now,
         thread,
-        settings: { afterDays: null, onMerge: false, keepPullRequests: true },
+        settings: { afterMinutes: null, onMerge: false, keepPullRequests: true },
         pullRequest: { outcome: "available", state: "closed", updatedAt: new Date(now).toISOString() },
       }),
     ).toBe("settle");
@@ -58,7 +58,7 @@ describe("T3 automatic settling", () => {
         lifecycle: null,
         now,
         thread: { ...thread, updatedAt: now - DAY },
-        settings: { afterDays: 7, onMerge: true, keepPullRequests: false },
+        settings: { afterMinutes: 10080, onMerge: true, keepPullRequests: false },
         pullRequest: { outcome: "absent" },
       }),
     ).toBe("keep");

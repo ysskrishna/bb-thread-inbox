@@ -13,7 +13,7 @@ import { SidebarLayoutSettings } from "./SidebarLayoutSettings";
 import { ThreadBehaviorSettings } from "./ThreadBehaviorSettings";
 import { ChildThreadSettings } from "./ChildThreadSettings";
 import { configuredSnoozePresetError, parseConfiguredSnoozePresets } from "./lifecycle";
-import { isValidAutoSettleAfterDays } from "./auto-settle";
+import { isValidAutoSettleAfterMinutes } from "./auto-settle";
 import { SettingsSection, SwitchRow, type SaveStatus } from "./settings-ui";
 
 /** Long enough to finish typing a shortcut, short enough to feel instant. */
@@ -27,7 +27,7 @@ const SECTION_BY_SETTING: Record<keyof SidebarSettingsValues, string> = {
   inactiveAfterHours: "Sidebar layout",
   snoozePresets: "Thread behavior",
   autoSettleInactive: "Thread behavior",
-  autoSettleAfterDays: "Thread behavior",
+  autoSettleAfterMinutes: "Thread behavior",
   autoSettleOnMerge: "Thread behavior",
   autoSettleKeepPullRequests: "Thread behavior",
   showRunningChildrenWhenCollapsed: "Child threads",
@@ -47,7 +47,7 @@ const SECTION_BY_SETTING: Record<keyof SidebarSettingsValues, string> = {
 
 const validDraft = (value: SidebarSettingsValues) =>
   configuredSnoozePresetError(value.snoozePresets) === null &&
-  (!value.autoSettleInactive || isValidAutoSettleAfterDays(value.autoSettleAfterDays));
+  (!value.autoSettleInactive || isValidAutoSettleAfterMinutes(value.autoSettleAfterMinutes));
 
 /**
  * The plugin's settings page. Every change saves on its own, as bb's own
@@ -119,7 +119,6 @@ export function SidebarSettings() {
   });
 
   const dirty = dirtyFields.current.size > 0;
-  const autoSettleDaysValid = isValidAutoSettleAfterDays(draft.autoSettleAfterDays);
   const snoozePresetsError = configuredSnoozePresetError(draft.snoozePresets);
   const hasValidationError = !validDraft(draft);
   const snoozePreview = snoozePresetsError
@@ -145,8 +144,8 @@ export function SidebarSettings() {
       while (dirtyFields.current.size && validDraft(draftRef.current)) {
         const sentVersions = new Map(dirtyFields.current);
         const sent = { ...draftRef.current };
-        if (!isValidAutoSettleAfterDays(sent.autoSettleAfterDays))
-          sent.autoSettleAfterDays = DEFAULT_SIDEBAR_SETTINGS.autoSettleAfterDays;
+        if (!isValidAutoSettleAfterMinutes(sent.autoSettleAfterMinutes))
+          sent.autoSettleAfterMinutes = DEFAULT_SIDEBAR_SETTINGS.autoSettleAfterMinutes;
         const patch = Object.fromEntries([...sentVersions.keys()].map((key) => [key, sent[key]]));
         loadRequestSeq.current += 1;
         const section = changedSectionRef.current;
@@ -213,7 +212,6 @@ export function SidebarSettings() {
         draft={draft}
         update={update}
         status={statusFor("Thread behavior")}
-        autoSettleDaysValid={autoSettleDaysValid}
         snoozePresetsError={snoozePresetsError}
         snoozePreview={snoozePreview}
       />

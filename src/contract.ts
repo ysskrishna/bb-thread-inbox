@@ -9,7 +9,7 @@ import {
 } from "./sidebar-settings-values";
 import { configuredSnoozePresetError } from "./lifecycle";
 import { MAX_INACTIVE_AFTER_HOURS, MIN_INACTIVE_AFTER_HOURS } from "./inactive";
-import { MAX_AUTO_SETTLE_AFTER_DAYS, MIN_AUTO_SETTLE_AFTER_DAYS } from "./auto-settle";
+import { MAX_AUTO_SETTLE_AFTER_MINUTES, MIN_AUTO_SETTLE_AFTER_MINUTES } from "./auto-settle";
 export { SIDEBAR_SETTINGS_CHANNEL } from "./realtime-channels";
 
 const threadIdSchema = z.object({ threadId: z.string().trim().min(1) });
@@ -48,7 +48,7 @@ export const sidebarSettingsSchema = z
     inactiveAfterHours: z.number().int().min(MIN_INACTIVE_AFTER_HOURS).max(MAX_INACTIVE_AFTER_HOURS),
     showRunningChildrenWhenCollapsed: z.boolean(),
     autoSettleInactive: z.boolean(),
-    autoSettleAfterDays: z.number().int().min(MIN_AUTO_SETTLE_AFTER_DAYS).max(MAX_AUTO_SETTLE_AFTER_DAYS),
+    autoSettleAfterMinutes: z.number().int().min(MIN_AUTO_SETTLE_AFTER_MINUTES).max(MAX_AUTO_SETTLE_AFTER_MINUTES),
     autoSettleOnMerge: z.boolean(),
     autoSettleKeepPullRequests: z.boolean(),
     childSortField: z.enum(CHILD_THREAD_SORT_FIELDS),

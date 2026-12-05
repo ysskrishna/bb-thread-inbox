@@ -2,7 +2,11 @@ import type { BbPluginApi } from "@get-bb/plugin-sdk";
 import type { ServerContext } from "./server-context";
 import { threadInboxRpcContract } from "./contract";
 import { INBOX_ORDER_TAG } from "./rpc-tags";
-import { createServerSettings, INSTALL_DEFAULTS_MIGRATIONS } from "./server-settings";
+import {
+  createServerSettings,
+  INSTALL_DEFAULTS_MIGRATIONS,
+  SEVEN_DAY_SETTLE_DEFAULT_MIGRATION,
+} from "./server-settings";
 import { createServerLifecycle, LIFECYCLE_BACKFILLS_MIGRATION } from "./server-lifecycle";
 import { createServerProjectIcons } from "./server-project-icons";
 import { PROJECT_ICON_MISSING_HEADER } from "./project-icons";
@@ -109,6 +113,7 @@ const migrations = [
   LIFECYCLE_BACKFILLS_MIGRATION,
   ...INSTALL_DEFAULTS_MIGRATIONS,
   `ALTER TABLE thread_lifecycle ADD COLUMN snoozed_pending_interaction INTEGER NOT NULL DEFAULT 0`,
+  SEVEN_DAY_SETTLE_DEFAULT_MIGRATION,
 ];
 
 export default async function plugin(bb: BbPluginApi) {

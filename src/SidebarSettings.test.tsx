@@ -211,14 +211,15 @@ it("keeps the typing debounce when an earlier settings save finishes", async () 
   await act(async () => {
     await vi.advanceTimersByTimeAsync(500);
   });
-  const days = screen.getByLabelText("Days of inactivity before auto-settle");
-  fireEvent.change(days, { target: { value: "1" } });
+  chooseSettleWait("Custom...");
+  const minutes = screen.getByRole("spinbutton", { name: "Custom minutes before auto-settle" });
+  fireEvent.change(minutes, { target: { value: "90" } });
   await act(async () => {
     await vi.advanceTimersByTimeAsync(10);
     pending.resolve();
   });
   expect(writes).toEqual([{ workingShelf: true }]);
-  fireEvent.change(days, { target: { value: "12" } });
+  fireEvent.change(minutes, { target: { value: "120" } });
   await act(async () => {
     await vi.advanceTimersByTimeAsync(499);
   });
@@ -226,7 +227,7 @@ it("keeps the typing debounce when an earlier settings save finishes", async () 
   await act(async () => {
     await vi.advanceTimersByTimeAsync(1);
   });
-  expect(writes).toEqual([{ workingShelf: true }, { autoSettleAfterDays: 12 }]);
+  expect(writes).toEqual([{ workingShelf: true }, { autoSettleAfterMinutes: 120 }]);
 });
 
 it("replaces the compact switch with a thread display choice", async () => {
@@ -273,6 +274,92 @@ it("replaces the compact switch with a thread display choice", async () => {
       keepWokeThreadsFull: true,
     }),
   );
+});
+
+const RANGE_ERROR = "Enter 5 to 129600 minutes (90 days)";
+
+function renderSettings(initial: Partial<SidebarSettingsValues> = {}) {
+  let stored = { ...DEFAULT_SIDEBAR_SETTINGS, ...initial };
+  const writes: Partial<SidebarSettingsValues>[] = [];
+  renderSlot(
+    { component: SidebarSettings },
+    {},
+    {
+      rpc: {
+        ...extraRpc,
+        getSidebarSettings: () => stored,
+        updateSidebarSettings: (input) => {
+          writes.push(input as Partial<SidebarSettingsValues>);
+          stored = { ...stored, ...(input as Partial<SidebarSettingsValues>) };
+          return stored;
+        },
+      },
+    },
+  );
+  return writes;
+}
+
+function chooseSettleWait(option: string) {
+  fireEvent.keyDown(screen.getByRole("combobox", { name: "Settle after" }), { key: "Enter" });
+  fireEvent.click(screen.getByRole("option", { name: option }));
+}
+
+it.each([
+  [4320, "Custom"],
+  [1440, "1 day"],
+  [129_600, "Custom"],
+])("shows a stored %i-minute settle wait as %s", async (autoSettleAfterMinutes, label) => {
+  renderSettings({ autoSettleAfterMinutes });
+  expect((await screen.findByRole("combobox", { name: "Settle after" })).textContent).toBe(label);
+  const custom = screen.queryByRole("spinbutton", { name: "Custom minutes before auto-settle" });
+  expect(custom ? Number((custom as HTMLInputElement).value) : null).toBe(
+    label === "Custom" ? autoSettleAfterMinutes : null,
+  );
+});
+
+it("saves a preset settle wait and offers 30 minutes to 7 days", async () => {
+  const writes = renderSettings();
+  const select = await screen.findByRole("combobox", { name: "Settle after" });
+  expect(select.textContent).toBe("1 day");
+  fireEvent.keyDown(select, { key: "Enter" });
+  expect(screen.getAllByRole("option").map((option) => option.textContent)).toEqual([
+    "30 minutes",
+    "1 hour",
+    "6 hours",
+    "1 day",
+    "7 days",
+    "Custom...",
+  ]);
+  fireEvent.click(screen.getByRole("option", { name: "30 minutes" }));
+  await waitFor(() => expect(writes).toEqual([{ autoSettleAfterMinutes: 30 }]));
+  expect(screen.queryByRole("spinbutton", { name: "Custom minutes before auto-settle" })).toBeNull();
+});
+
+it.each(["0", "4", "-5", "1.5", "129601", ""])("rejects a custom settle wait of %j without saving", async (value) => {
+  const writes = renderSettings({ autoSettleAfterMinutes: 4320 });
+  const minutes = await screen.findByRole("spinbutton", { name: "Custom minutes before auto-settle" });
+  fireEvent.change(minutes, { target: { value } });
+  expect(screen.getByRole("alert").textContent).toBe(RANGE_ERROR);
+  expect(minutes.getAttribute("aria-invalid")).toBe("true");
+  await new Promise((resolve) => setTimeout(resolve, 600));
+  expect(writes).toEqual([]);
+});
+
+it.each([
+  ["5", 5, "= 5 minutes"],
+  ["90", 90, "= 1 hour 30 minutes"],
+  ["129600", 129_600, "= 90 days"],
+])("accepts a custom settle wait of %s minutes", async (value, saved, readable) => {
+  const writes = renderSettings();
+  await screen.findByRole("combobox", { name: "Settle after" });
+  chooseSettleWait("Custom...");
+  const minutes = screen.getByRole("spinbutton", { name: "Custom minutes before auto-settle" });
+  fireEvent.change(minutes, { target: { value } });
+  expect(screen.queryByRole("alert")).toBeNull();
+  expect(minutes.getAttribute("aria-invalid")).toBe("false");
+  expect(screen.getByText(readable.slice(2)).parentElement!.textContent).toBe(readable);
+  expect(screen.getByText(RANGE_ERROR)).toBeTruthy();
+  await waitFor(() => expect(writes).toEqual([{ autoSettleAfterMinutes: saved }]));
 });
 
 async function openAdvancedSettings() {

@@ -1,8 +1,12 @@
 import { canPark, rowParkSignals, type ThreadRowWork } from "./lifecycle";
 
-export const MIN_AUTO_SETTLE_AFTER_DAYS = 1;
-export const MAX_AUTO_SETTLE_AFTER_DAYS = 90;
-const DAY_MS = 24 * 60 * 60 * 1_000;
+export const MINUTES_PER_DAY = 24 * 60;
+/** The policy sweep runs every five minutes, so a shorter wait settles no sooner. */
+export const MIN_AUTO_SETTLE_AFTER_MINUTES = 5;
+export const MAX_AUTO_SETTLE_AFTER_MINUTES = 90 * MINUTES_PER_DAY;
+/** 30 minutes, 1 hour, 6 hours, 1 day and 7 days. */
+export const AUTO_SETTLE_PRESET_MINUTES = [30, 60, 6 * 60, MINUTES_PER_DAY, 7 * MINUTES_PER_DAY] as const;
+const MINUTE_MS = 60 * 1_000;
 
 export type SettledOverride = "active" | "settled";
 
@@ -31,7 +35,7 @@ export type AutoSettlePullRequest =
     };
 
 interface AutoSettleSettings {
-  afterDays: number | null;
+  afterMinutes: number | null;
   onMerge: boolean;
   keepPullRequests?: boolean;
 }
@@ -76,15 +80,32 @@ export function decideAutoSettledThread(
     : "keep";
 }
 
-export function isValidAutoSettleAfterDays(days: number): boolean {
-  return Number.isInteger(days) && days >= MIN_AUTO_SETTLE_AFTER_DAYS && days <= MAX_AUTO_SETTLE_AFTER_DAYS;
+export function isValidAutoSettleAfterMinutes(minutes: number): boolean {
+  return (
+    Number.isInteger(minutes) && minutes >= MIN_AUTO_SETTLE_AFTER_MINUTES && minutes <= MAX_AUTO_SETTLE_AFTER_MINUTES
+  );
 }
 
 /** Invalid settings disable inactivity settling instead of hiding work. */
-export function parseAutoSettleAfterDays(enabled: boolean, rawDays: string): number | null {
+export function parseAutoSettleAfterMinutes(enabled: boolean, rawMinutes: string): number | null {
   if (!enabled) return null;
-  const days = Number(rawDays);
-  return isValidAutoSettleAfterDays(days) ? days : null;
+  const minutes = Number(rawMinutes);
+  return isValidAutoSettleAfterMinutes(minutes) ? minutes : null;
+}
+
+const plural = (count: number, unit: string) => `${count} ${unit}${count === 1 ? "" : "s"}`;
+
+/** A whole number of minutes in words, such as "1 hour 30 minutes" or "3 days". */
+export function formatAutoSettleDuration(minutes: number): string {
+  const days = Math.floor(minutes / MINUTES_PER_DAY);
+  const hours = Math.floor((minutes % MINUTES_PER_DAY) / 60);
+  const rest = minutes % 60;
+  const parts = [
+    days ? plural(days, "day") : "",
+    hours ? plural(hours, "hour") : "",
+    rest || minutes === 0 ? plural(rest, "minute") : "",
+  ];
+  return parts.filter(Boolean).join(" ");
 }
 
 /**
@@ -128,9 +149,9 @@ export function decideAutoSettle({
     }
   }
 
-  if (!shouldSettle && settings.afterDays !== null) {
+  if (!shouldSettle && settings.afterMinutes !== null) {
     const keepPullRequest = settings.keepPullRequests === true && pullRequest.outcome === "available";
-    shouldSettle = !keepPullRequest && activityAt < now - settings.afterDays * DAY_MS;
+    shouldSettle = !keepPullRequest && activityAt < now - settings.afterMinutes * MINUTE_MS;
   }
 
   return shouldSettle ? "settle" : "keep";

@@ -227,7 +227,7 @@ describe("automatic settle evaluation", () => {
     // call join it.
     held = deferred<void>();
     const settings = (await harness.behavior.callRpc("getSidebarSettings", {})) as Record<string, unknown>;
-    await harness.behavior.callRpc("updateSidebarSettings", { ...settings, autoSettleAfterDays: 2 });
+    await harness.behavior.callRpc("updateSidebarSettings", { ...settings, autoSettleAfterMinutes: 2 * 24 * 60 });
     const full = harness.behavior.callRpc("evaluateAutoSettle", {});
     await new Promise((resolve) => setTimeout(resolve, 0));
     held.resolve();
@@ -550,7 +550,7 @@ describe("automatic settle evaluation", () => {
         inactiveAfterHours: 6,
         showRunningChildrenWhenCollapsed: true,
         autoSettleInactive: false,
-        autoSettleAfterDays: 3,
+        autoSettleAfterMinutes: 3 * 24 * 60,
         autoSettleOnMerge: false,
         childSortField: "created",
         childSortDirection: "ascending",
@@ -654,7 +654,7 @@ describe("automatic settle evaluation", () => {
     const settings = (await harness.behavior.callRpc("getSidebarSettings", {})) as Record<string, unknown>;
     // Holding the settings change's lookup makes this call join that pass.
     held = deferred<void>();
-    await harness.behavior.callRpc("updateSidebarSettings", { ...settings, autoSettleAfterDays: 4 });
+    await harness.behavior.callRpc("updateSidebarSettings", { ...settings, autoSettleAfterMinutes: 4 * 24 * 60 });
     const full = harness.behavior.callRpc("evaluateAutoSettle", {});
     await new Promise((resolve) => setTimeout(resolve, 0));
     held.resolve();

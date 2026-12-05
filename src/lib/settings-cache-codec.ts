@@ -1,5 +1,6 @@
 import type { StorageCodec } from "./storage-codec";
 import {
+  autoSettleAfterMinutesOf,
   childThreadSettingsOf,
   DEFAULT_SIDEBAR_SETTINGS,
   projectColorDisplayOf,
@@ -20,14 +21,15 @@ export function currentSettingsOnly(value: SidebarSettingsValues): SidebarSettin
 
 export function decodeSettingsCache(input: unknown): SidebarSettingsValues | null {
   if (typeof input !== "object" || input === null) return null;
-  const value = input as Partial<SidebarSettingsValues>;
+  const value = input as Partial<SidebarSettingsValues> & { autoSettleAfterDays?: unknown };
+  const autoSettleAfterMinutes = autoSettleAfterMinutesOf(value);
   if (
     typeof value.snoozePresets !== "string" ||
     typeof value.inactiveThreadsEnabled !== "boolean" ||
     typeof value.inactiveAfterHours !== "number" ||
     typeof value.showRunningChildrenWhenCollapsed !== "boolean" ||
     typeof value.autoSettleInactive !== "boolean" ||
-    typeof value.autoSettleAfterDays !== "number" ||
+    autoSettleAfterMinutes === undefined ||
     typeof value.autoSettleOnMerge !== "boolean"
   ) {
     return null;
@@ -37,6 +39,8 @@ export function decodeSettingsCache(input: unknown): SidebarSettingsValues | nul
   // instead of dropping it and flashing the old settings until the load.
   return currentSettingsOnly({
     ...value,
+    // A cache written before minutes existed holds whole days.
+    autoSettleAfterMinutes,
     ...childThreadSettingsOf(value),
     threadDisplay: threadDisplayOf(value),
     compactProjectIconOnly: value.compactProjectIconOnly === true,

@@ -13,6 +13,9 @@ const oldSettings = {
   autoSettleAfterDays: 7,
   autoSettleOnMerge: false,
 };
+// Older caches held the settle wait in whole days.
+const { autoSettleAfterDays: _, ...oldSettingsWithoutDays } = oldSettings;
+const decodedOldSettings = { ...oldSettingsWithoutDays, autoSettleAfterMinutes: 10_080 };
 const row = {
   threadId: "a",
   parkedAt: 10,
@@ -32,11 +35,26 @@ describe("settings cache codec", () => {
   it("fills newer settings in the older accepted shape", () => {
     expect(decodeSettingsCache(oldSettings)).toEqual({
       ...DEFAULT_SIDEBAR_SETTINGS,
-      ...oldSettings,
+      ...decodedOldSettings,
       threadDisplay: "full",
       compactWorkingThreads: false,
       workingShelf: false,
       dockShelves: false,
+    });
+  });
+  it.each([
+    [3, 4320],
+    [1, 1440],
+    [90, 129_600],
+  ])("reads a cached %i-day settle wait as %i minutes", (days, minutes) => {
+    expect(decodeSettingsCache({ ...oldSettings, autoSettleAfterDays: days })).toMatchObject({
+      autoSettleAfterMinutes: minutes,
+    });
+    expect(decodeSettingsCache({ ...oldSettings, autoSettleAfterDays: days })).not.toHaveProperty(
+      "autoSettleAfterDays",
+    );
+    expect(decodeSettingsCache({ ...oldSettingsWithoutDays, autoSettleAfterMinutes: 90 })).toMatchObject({
+      autoSettleAfterMinutes: 90,
     });
   });
   it("rejects missing and wrongly typed required fields", () => {
@@ -50,13 +68,13 @@ describe("settings cache codec", () => {
     // The old reader accepted numbers without range or finite checks.
     expect(decodeSettingsCache({ ...oldSettings, inactiveAfterHours: -1, autoSettleAfterDays: Infinity })).toEqual({
       ...DEFAULT_SIDEBAR_SETTINGS,
-      ...oldSettings,
+      ...decodedOldSettings,
       threadDisplay: "full",
       compactWorkingThreads: false,
       workingShelf: false,
       dockShelves: false,
       inactiveAfterHours: -1,
-      autoSettleAfterDays: Infinity,
+      autoSettleAfterMinutes: Infinity,
     });
     expect(
       decodeSettingsCache({
@@ -70,7 +88,7 @@ describe("settings cache codec", () => {
       }),
     ).toEqual({
       ...DEFAULT_SIDEBAR_SETTINGS,
-      ...oldSettings,
+      ...decodedOldSettings,
       threadDisplay: "full",
       compactWorkingThreads: false,
       workingShelf: false,
@@ -80,7 +98,7 @@ describe("settings cache codec", () => {
   it("retains the icon-only project preference", () => {
     expect(decodeSettingsCache({ ...oldSettings, compactProjectIconOnly: true })).toEqual({
       ...DEFAULT_SIDEBAR_SETTINGS,
-      ...oldSettings,
+      ...decodedOldSettings,
       threadDisplay: "full",
       compactWorkingThreads: false,
       workingShelf: false,

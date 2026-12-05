@@ -123,7 +123,7 @@ export function createServerHandlers(
       ctx.bb.realtime.publish(SIDEBAR_SETTINGS_CHANNEL, {});
       if (
         next.autoSettleInactive !== stored.autoSettleInactive ||
-        next.autoSettleAfterDays !== stored.autoSettleAfterDays ||
+        next.autoSettleAfterMinutes !== stored.autoSettleAfterMinutes ||
         next.autoSettleOnMerge !== stored.autoSettleOnMerge ||
         next.autoSettleKeepPullRequests !== stored.autoSettleKeepPullRequests
       ) {
