@@ -136,6 +136,7 @@ export function projectThread(overrides: Partial<ProjectThread> & { id: string }
     parentNotifications: "auto",
     updatedAt: 1,
     visibility: "visible",
+    workEnvironmentIds: [],
     ...newerFields,
     ...overrides,
   };

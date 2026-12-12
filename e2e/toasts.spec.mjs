@@ -17,7 +17,10 @@ async function colors(toast) {
     const surface = tokens("--popover", "--popover-foreground");
     const muted = tokens("--popover", "--muted-foreground").text;
     probe.remove();
-    const card = element.getAttribute("data-styled") === "false" ? element.firstElementChild : element;
+    let card = element.getAttribute("data-styled") === "false" ? element.firstElementChild : element;
+    // bb 0.52 wraps its painted card in unpainted single-child wrappers.
+    while (card.children.length === 1 && getComputedStyle(card).backgroundColor === "rgba(0, 0, 0, 0)")
+      card = card.firstElementChild;
     const action = [...element.querySelectorAll("button")].find((el) => el.textContent === "Undo");
     // bb 0.47 draws every toast with its own component; older hosts used Sonner's markup.
     const description = element.querySelector('[data-testid="app-toast-description"], [data-description]');
