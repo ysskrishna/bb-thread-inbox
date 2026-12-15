@@ -168,7 +168,7 @@ env -i PATH="$PATH" HOME="$HOME" npm run e2e -- --update-snapshots
 Only macOS has reviewed baselines, so Linux skips the five visual comparisons
 and runs the behavior tests. This avoids treating font/rendering
 differences as product regressions. The manual Ubuntu workflow installs
-Chromium's Linux dependencies, the latest Codex CLI, `lsof`, and `procps`.
+Chromium's Linux dependencies, a pinned Codex CLI, `lsof`, and `procps`.
 It uploads screenshots, traces, reports, thread/server diagnostics, and isolation
 evidence on failure. Use this workflow to verify Ubuntu execution and native
 addon installation; macOS checks do not cover them. Linux snapshots should be added only after
