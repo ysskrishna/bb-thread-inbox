@@ -1,6 +1,6 @@
 {
   "name": "bb-thread-inbox",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "type": "module",
   "description": "A community BB sidebar with Working, Active, Settled, snooze, and automatic settling.",
   "license": "MIT",

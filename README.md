@@ -3,6 +3,8 @@
 [![CI](https://github.com/ysskrishna/bb-thread-inbox/actions/workflows/ci.yml/badge.svg)](https://github.com/ysskrishna/bb-thread-inbox/actions/workflows/ci.yml)
 [![GitHub release](https://img.shields.io/github/v/release/ysskrishna/bb-thread-inbox?label=release)](https://github.com/ysskrishna/bb-thread-inbox/releases)
 [![BB Marketplace](https://img.shields.io/badge/BB-Marketplace-181717)](https://getbb.app/marketplace/bb-thread-inbox)
+[![Context7](https://img.shields.io/badge/Context7-docs-18181B)](https://context7.com/ysskrishna/bb-thread-inbox)
+[![Ask DeepWiki](https://img.shields.io/badge/DeepWiki-ask-18181B)](https://deepwiki.com/ysskrishna/bb-thread-inbox)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue)](LICENSE)
 [![Author site](https://img.shields.io/badge/author-ysskrishna.space-informational)](https://ysskrishna.space)
 
@@ -45,7 +47,7 @@ bb settings ui set sidebar.threadListProvider bb-thread-inbox/inbox
 Install the stable release from [Releases](https://github.com/ysskrishna/bb-thread-inbox/releases). Installing with a version range lets `bb plugin update` take new releases and keeps your settings. An exact tag such as `@vX.Y.Z` is pinned and can only be changed by removing the plugin, which deletes its settings.
 
 ```sh
-bb plugin install 'git:github.com/ysskrishna/bb-thread-inbox@semver:^0.3.0'
+bb plugin install 'git:github.com/ysskrishna/bb-thread-inbox@semver:^0.3.1'
 bb settings ui set sidebar.threadListProvider bb-thread-inbox/inbox
 ```
 
