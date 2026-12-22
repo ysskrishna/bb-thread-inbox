@@ -4,15 +4,7 @@
   "public_key": "pk_VesXVq9WjBT8ecKU9XIZz",
   "projectTitle": "BB Thread Inbox",
   "description": "Thread Inbox: a community BB sidebar with Working, Active, Settled, snooze, and automatic settling.",
-  "excludeFolders": [
-    "archive",
-    "archived",
-    "old",
-    "deprecated",
-    "legacy",
-    "tests",
-    ".github"
-  ],
+  "excludeFolders": ["archive", "archived", "old", "deprecated", "legacy", "tests", ".github"],
   "excludeFiles": [
     "CHANGELOG.md",
     "changelog.md",
